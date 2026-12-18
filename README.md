@@ -22,7 +22,7 @@ Gemini (Ask questions directly against your live sheet)
 ~~~
 
 ### What Gets Synced Automatically
-- **`Fitbit_Log` tab:** Daily summary metrics (steps, sleep duration, calories burned, resting heart rate, weight, and daily vitals).
+- **`Fitbit_Log` tab:** Daily summary metrics (steps, sleep duration, calories burned, resting heart rate,HRV and Active Zone Minutes).
 - **`Workouts_Log` tab:** Individual exercise sessions (date, start time, workout type, duration, calories, average/max heart rate, and heart-rate zones).
 - **Smart 7-Day Rolling Window:** Every nightly run refreshes the **last 7 days** of data. Older rows are left untouched, duplicates are prevented automatically, and delayed Fitbit syncs catch up on their own.
 
