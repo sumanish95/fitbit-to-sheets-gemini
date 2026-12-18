@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Google OAuth credentials & tokens (NEVER commit these)
+credentials.json
+token_health.json
+token_sheets.json
+token*.json
+.env
