@@ -2,7 +2,7 @@
 
 A **100% free, completely hands-off** cloud automation that syncs your daily Fitbit / Google Health vitals and individual workout sessions into Google Sheets every night using GitHub Actions.
 
-Once your data lives in a live Google Sheet, you can keep your laptop turned off for weeks and still open **Gemini** anytime on your phone or browser to ask real questions about your workouts, sleep, weight, and heart-rate trends.
+Once your data lives in a live Google Sheet, you can keep your laptop turned off for weeks and still open **Gemini** anytime on your phone or browser to ask real questions about your workouts, sleep, HRV, and heart-rate trends.
 
 ---
 
@@ -22,8 +22,8 @@ Gemini (Ask questions directly against your live sheet)
 ~~~
 
 ### What Gets Synced Automatically
-- **`Fitbit_Log` tab:** Daily summary metrics (steps, sleep duration, calories burned, resting heart rate,HRV and Active Zone Minutes).
-- **`Workouts_Log` tab:** Individual exercise sessions (date, start time, workout type, duration, calories, average/max heart rate, and heart-rate zones).
+- **`Fitbit_Log` tab:** Daily summary metrics (`Date`, `Steps`, `Total_kcal`, `Active_kcal`, `Active_Zone_Mins`, `Workouts`, `Sleep_hrs`, `Resting_HR_bpm`, `HRV_ms`, and `Last_Synced`).
+- **`Workouts_Log` tab:** Individual exercise sessions (`Date`, `Start_Time`, `Workout`, `Duration_min`, `Energy_kcal`, `Avg_HR_bpm`, `Max_HR_bpm`, `Est_Cardio_Load`, `Zone_Mins`, `Light_min`, `Moderate_min`, `Vigorous_min`, `Peak_min`, and `Last_Synced`).
 - **Smart 7-Day Rolling Window:** Every nightly run refreshes the **last 7 days** of data. Older rows are left untouched, duplicates are prevented automatically, and delayed Fitbit syncs catch up on their own.
 
 ### Cost & Limits
@@ -35,7 +35,7 @@ Gemini (Ask questions directly against your live sheet)
 ## Prerequisites
 
 Before you start, make sure you have:
-1. A **Fitbit / Google account** synced with Google Health.
+1. A **personal Google account** linked to Fitbit / Google Health *(legacy unmigrated Fitbit-only logins and Google Workspace accounts are not supported by the Google Health API)*.
 2. A free **GitHub account**.
 3. **Python 3.10+** installed on your computer *(needed only once during initial setup to generate your login tokens—after setup, your computer is never needed again)*.
 
@@ -69,7 +69,7 @@ Before you start, make sure you have:
 
 ### Step 3: Set Up Google Cloud & Enable the APIs
 
-1. Go to the [Google Cloud Console](https://console.cloud.google.com/) and sign in with the Google account linked to your Fitbit and Google Sheet.
+1. Go to the [Google Cloud Console](https://console.cloud.google.com/) and sign in with the personal Google account linked to your Fitbit and Google Sheet.
 2. Click the project dropdown in the top-left bar and click **New Project**.
 3. Name it `fitbit-data-sync` (or any name you prefer) and click **Create**.
 4. Make sure your new project is selected in the top-left project dropdown.
@@ -94,12 +94,22 @@ By default, new Google Cloud apps stay in "Testing" mode, which forces login tok
 4. Under **Authorised domains**, click **+ Add domain** and type `github.com`.
 5. Click **Save** at the bottom.
 
-#### 4B. Switch Publishing Status to "In Production"
+#### 4B. Add Required Data Access Scopes
+1. In the left sidebar of Google Auth Platform, click **Data access**.
+2. Click **Add or remove scopes**.
+3. Search for and check all **4** of these scopes:
+   - `https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly`
+   - `https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly`
+   - `https://www.googleapis.com/auth/googlehealth.sleep.readonly`
+   - `https://www.googleapis.com/auth/spreadsheets`
+4. Click **Update**, then click **Save** at the bottom of the page.
+
+#### 4C. Switch Publishing Status to "In Production"
 1. In the left sidebar of Google Auth Platform, click **Audience**.
 2. Under **Publishing status**, click **Publish app** and click **Confirm**.
 3. You will see a yellow notice saying *"Your app requires verification."* **Ignore this completely.** Because you are the only person using this app, you do **not** need to submit it to Google for verification.
 
-#### 4C. Download Your OAuth Client File (`credentials.json`)
+#### 4D. Download Your OAuth Client File (`credentials.json`)
 1. In the left sidebar, click **Clients**.
 2. Click **+ Create client**.
 3. Set **Application type** to **Desktop app** and name it `Fitbit Sync Desktop`.
@@ -111,7 +121,7 @@ By default, new Google Cloud apps stay in "Testing" mode, which forces login tok
 
 ### Step 5: Generate Your OAuth Tokens Locally (One-Time Only)
 
-Because Google requires a browser login screen the very first time you grant permission, you will run the script **once** on your computer to generate two token files (`token_health.json` and `token_sheets.json`).
+Because Google requires a browser login screen the very first time you grant permission, you will run the script **once** on your computer to generate two separate token files (`token_health.json` and `token_sheets.json`). *(Google Health API requires Health scopes to be authorized separately from non-Health scopes like Sheets.)*
 
 1. Create a folder on your computer (for example, `fitbit_sync`).
 2. Download **`sync_fitbit.py`** and **`requirements.txt`** from your GitHub repo into that folder, and place your **`credentials.json`** file in the same folder.
@@ -203,7 +213,7 @@ You are completely done! You can shut down your computer—your Google Sheet wil
 Once your Google Sheet is syncing daily, make sure the **Google Workspace** extension is enabled in Gemini, then ask prompts like:
 - *"Check my fitness Google Sheet and summarize my strength training consistency over the last 30 days."*
 - *"Compare my average sleep duration with my workout calories and max heart rate this month."*
-- *"Plot my weekly weight trend vs. daily step count from `Fitbit_Log`."*
+- *"Plot my weekly Resting HR and HRV trend vs. daily step count from `Fitbit_Log`."*
 
 ---
 
