@@ -1,0 +1,40 @@
+name: Daily Fitbit to Google Sheets Sync
+
+on:
+  schedule:
+    - cron: '0 17 * * *' # Runs daily at 10:30 PM IST (17:00 UTC) — adjust to your timezone
+  workflow_dispatch: # Allows manual on-demand runs anytime
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Kolkata # Change to your local timezone (e.g., America/New_York, Europe/London)
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore credentials and tokens
+        env:
+          CREDENTIALS_JSON: ${{ secrets.CREDENTIALS_JSON }}
+          TOKEN_HEALTH_JSON: ${{ secrets.TOKEN_HEALTH_JSON }}
+          TOKEN_SHEETS_JSON: ${{ secrets.TOKEN_SHEETS_JSON }}
+        run: |
+          printf '%s' "$CREDENTIALS_JSON" > credentials.json
+          printf '%s' "$TOKEN_HEALTH_JSON" > token_health.json
+          printf '%s' "$TOKEN_SHEETS_JSON" > token_sheets.json
+
+      - name: Run Fitbit sync
+        env:
+          SPREADSHEET_ID: ${{ secrets.SPREADSHEET_ID }}
+        run: python sync_fitbit.py
